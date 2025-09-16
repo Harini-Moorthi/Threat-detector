@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Threat Detector</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f8f9fb;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    /* Tabs */
+    .tab-buttons {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .tab-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      cursor: pointer;
+      background: #eee;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .tab-buttons button.active {
+      background: #007bff;
+      color: #fff;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+      text-align: center;
+    }
+
+    input[type="file"], input[type="text"] {
+      margin: 15px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 80%;
+    }
+    button[type="submit"] {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    button[type="submit"]:hover {
+      background: #0056b3;
+    }
+
+    /* Results Table */
+    .result {
+      margin-top: 30px;
+    }
+    .result h2 {
+      text-align: center;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    img {
+      max-width: 120px;
+      border-radius: 8px;
+    }
+  </style>
+  <script>
+    function openTab(evt, tabName) {
+      var i, tabcontent, tabbuttons;
+      tabcontent = document.getElementsByClassName("tab-content");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].classList.remove("active");
+      }
+      tabbuttons = document.getElementsByClassName("tab-btn");
+      for (i = 0; i < tabbuttons.length; i++) {
+        tabbuttons[i].classList.remove("active");
+      }
+      document.getElementById(tabName).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <h1>Threat Detector</h1>
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'detect_image' %}">
+      {% csrf_token %}
+
+      <!-- Tab buttons -->
+      <div class="tab-buttons">
+        <button type="button" class="tab-btn active" onclick="openTab(event, 'single')">Single Image</button>
+        <button type="button" class="tab-btn" onclick="openTab(event, 'multi')">Multiple / Folder</button>
+        <button type="button" class="tab-btn" onclick="openTab(event, 'video')">Video</button>
+        <button type="button" class="tab-btn" onclick="openTab(event, 'insta')">Instagram Handle</button>
+      </div>
+
+      <!-- Tab contents -->
+      <div id="single" class="tab-content active">
+        <input type="file" name="single_image" accept="image/*">
+      </div>
+      <div id="multi" class="tab-content">
+        <input type="file" name="multi_images" accept="image/*" multiple webkitdirectory>
+      </div>
+      <div id="video" class="tab-content">
+        <input type="file" name="video_file" accept="video/*">
+      </div>
+      <div id="insta" class="tab-content">
+        <input type="text" name="insta_handle" placeholder="Enter Instagram Handle">
+      </div>
+
+      <br>
+      <div style="text-align:center;">
+        <button type="submit">Detect Threats</button>
+      </div>
+    </form>
+
+    {% if results %}
+    <div class="result">
+      <h2>Detection Results</h2>
+      <table>
+        <tr>
+          <th>S.No</th>
+          <th>Image / Frame</th>
+          <th>Remarks</th>
+        </tr>
+        {% for item in results %}
+        <tr>
+          <td>{{ item.sno }}</td>
+          <td><img src="{{ item.image_url }}"></td>
+          <td>{{ item.remark }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
